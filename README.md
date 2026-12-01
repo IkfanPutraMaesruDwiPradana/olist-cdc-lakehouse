@@ -105,7 +105,7 @@ Data dasarnya asli; **perubahannya disimulasikan** hanya untuk menguji CDC. Semu
 
 ## Hasil run nyata
 
-Dari [`reports/e2e_report.json`](reports/e2e_report.json) (run lokal 2026-12-01 dengan `scripts/e2e.sh`;
+Dari [`reports/e2e_report.json`](reports/e2e_report.json) (run nyata 2026-12-01 dengan `scripts/e2e.sh`;
 CI menghasilkan laporan yang sama sebagai artifact): **39/39 cek lolos**, re-sync idempoten.
 
 | Tabel | Baris Postgres | Baris silver | Dikarantina | Event bronze (r = snapshot, c/u/d) |
