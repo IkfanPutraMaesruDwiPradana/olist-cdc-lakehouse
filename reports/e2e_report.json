@@ -1,0 +1,376 @@
+{
+  "generated_at": "2026-12-01T03:35:05+00:00",
+  "contract_version": "1.0.0",
+  "simulation_runs": 1,
+  "passed": true,
+  "n_checks": 39,
+  "n_failed": 0,
+  "reconciliation": {
+    "customers": {
+      "source_rows": 99441,
+      "silver_rows": 99441,
+      "quarantined": 0
+    },
+    "sellers": {
+      "source_rows": 3095,
+      "silver_rows": 3095,
+      "quarantined": 0
+    },
+    "products": {
+      "source_rows": 32951,
+      "silver_rows": 32951,
+      "quarantined": 0
+    },
+    "orders": {
+      "source_rows": 99512,
+      "silver_rows": 99511,
+      "quarantined": 1
+    },
+    "order_items": {
+      "source_rows": 112852,
+      "silver_rows": 112852,
+      "quarantined": 0
+    },
+    "order_payments": {
+      "source_rows": 103956,
+      "silver_rows": 103956,
+      "quarantined": 0
+    }
+  },
+  "bronze_events_by_op": {
+    "customers": {
+      "r": 99441,
+      "u": 300
+    },
+    "sellers": {
+      "r": 3095
+    },
+    "products": {
+      "r": 32951
+    },
+    "orders": {
+      "c": 100,
+      "d": 30,
+      "r": 99441,
+      "u": 250
+    },
+    "order_items": {
+      "c": 203,
+      "d": 1,
+      "r": 112650
+    },
+    "order_payments": {
+      "c": 100,
+      "d": 30,
+      "r": 103886
+    }
+  },
+  "scd2": {
+    "customers_snapshot_rows": 99741,
+    "customers_with_history": 300,
+    "orders_snapshot_rows": 99791,
+    "orders_with_history": 250
+  },
+  "checks": [
+    {
+      "check": "dead_letter.count",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "dead_letter.contains[3ae88926b423ccde8857511761554667]",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "reconcile.customers.row_count",
+      "ok": true,
+      "actual": 99441,
+      "expected": 99441
+    },
+    {
+      "check": "reconcile.customers.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.customers.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.sellers.row_count",
+      "ok": true,
+      "actual": 3095,
+      "expected": 3095
+    },
+    {
+      "check": "reconcile.sellers.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.sellers.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.products.row_count",
+      "ok": true,
+      "actual": 32951,
+      "expected": 32951
+    },
+    {
+      "check": "reconcile.products.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.products.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.orders.row_count",
+      "ok": true,
+      "actual": 99511,
+      "expected": 99511
+    },
+    {
+      "check": "reconcile.orders.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.orders.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.order_items.row_count",
+      "ok": true,
+      "actual": 112852,
+      "expected": 112852
+    },
+    {
+      "check": "reconcile.order_items.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.order_items.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.order_payments.row_count",
+      "ok": true,
+      "actual": 103956,
+      "expected": 103956
+    },
+    {
+      "check": "reconcile.order_payments.missing_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "reconcile.order_payments.extra_keys",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "checksum.order_items.price",
+      "ok": true,
+      "actual": "13617434.52",
+      "expected": "13617434.52"
+    },
+    {
+      "check": "checksum.order_items.freight_value",
+      "ok": true,
+      "actual": "2255855.09",
+      "expected": "2255855.09"
+    },
+    {
+      "check": "checksum.order_payments.payment_value",
+      "ok": true,
+      "actual": "16034062.50",
+      "expected": "16034062.50"
+    },
+    {
+      "check": "checksum.orders.status_distribution",
+      "ok": true,
+      "actual": {
+        "created": 105,
+        "shipped": 907,
+        "invoiced": 294,
+        "unavailable": 579,
+        "delivered": 96678,
+        "canceled": 675,
+        "processing": 272,
+        "approved": 1
+      },
+      "expected": {
+        "shipped": 907,
+        "unavailable": 579,
+        "invoiced": 294,
+        "created": 105,
+        "approved": 1,
+        "processing": 272,
+        "delivered": 96678,
+        "canceled": 675
+      }
+    },
+    {
+      "check": "bronze.customers.change_events",
+      "ok": true,
+      "actual": {
+        "c": 0,
+        "u": 300,
+        "d": 0
+      },
+      "expected": {
+        "c": 0,
+        "u": 300,
+        "d": 0
+      }
+    },
+    {
+      "check": "bronze.sellers.change_events",
+      "ok": true,
+      "actual": {
+        "c": 0,
+        "u": 0,
+        "d": 0
+      },
+      "expected": {
+        "c": 0,
+        "u": 0,
+        "d": 0
+      }
+    },
+    {
+      "check": "bronze.products.change_events",
+      "ok": true,
+      "actual": {
+        "c": 0,
+        "u": 0,
+        "d": 0
+      },
+      "expected": {
+        "c": 0,
+        "u": 0,
+        "d": 0
+      }
+    },
+    {
+      "check": "bronze.orders.change_events",
+      "ok": true,
+      "actual": {
+        "c": 100,
+        "u": 250,
+        "d": 30
+      },
+      "expected": {
+        "c": 100,
+        "u": 250,
+        "d": 30
+      }
+    },
+    {
+      "check": "bronze.order_items.change_events",
+      "ok": true,
+      "actual": {
+        "c": 203,
+        "u": 0,
+        "d": 1
+      },
+      "expected": {
+        "c": 203,
+        "u": 0,
+        "d": 1
+      }
+    },
+    {
+      "check": "bronze.order_payments.change_events",
+      "ok": true,
+      "actual": {
+        "c": 100,
+        "u": 0,
+        "d": 30
+      },
+      "expected": {
+        "c": 100,
+        "u": 0,
+        "d": 30
+      }
+    },
+    {
+      "check": "scd2.customers.keys_with_history",
+      "ok": true,
+      "actual": 300,
+      "expected": 300
+    },
+    {
+      "check": "scd2.customers.history_keys_match_relocations",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "scd2.customers.version_values_match_manifest",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "scd2.customers.current_versions",
+      "ok": true,
+      "actual": 99441,
+      "expected": 99441
+    },
+    {
+      "check": "scd2.orders.deleted_have_no_current_version",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "scd2.orders.deleted_keep_closed_history",
+      "ok": true,
+      "actual": 30,
+      "expected": 30
+    },
+    {
+      "check": "scd2.orders.delivered_transition_shipped_to_delivered",
+      "ok": true,
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "check": "gold.fct_orders.inserted_orders_present",
+      "ok": true,
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "check": "gold.dim_customers_scd2.rows_equal_snapshot",
+      "ok": true,
+      "actual": 99741,
+      "expected": 99741
+    }
+  ]
+}

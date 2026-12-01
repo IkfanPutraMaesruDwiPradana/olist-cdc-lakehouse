@@ -1,0 +1,88 @@
+# Data contract for the CDC change streams produced by Debezium
+# (topic olist.olist.<table>, value = ExtractNewRecordState JSON).
+#
+# Every event is validated against this contract before it lands in the
+# bronze Iceberg layer. Events that break it are written to
+# bronze.dead_letter with the reason, and never reach silver/gold.
+#
+# Types: string | int | decimal | timestamp
+#   decimal   -> Debezium decimal.handling.mode=string, stored as decimal(10,2)
+#   timestamp -> Debezium time.precision.mode=connect (epoch millis), stored as timestamp
+id: olist-cdc
+version: 1.0.0
+owner: data-platform
+on_violation: dead_letter   # quarantine the event, keep the pipeline running
+allow_unknown_columns: false
+
+enums:
+  brazil_uf: &brazil_uf [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, PB, PE,
+                         PI, PR, RJ, RN, RO, RR, RS, SC, SE, SP, TO]
+
+tables:
+  customers:
+    primary_key: [customer_id]
+    columns:
+      customer_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      customer_unique_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      customer_zip_code_prefix: {type: string, nullable: false, pattern: "^[0-9]{5}$"}
+      customer_city: {type: string, nullable: false}
+      customer_state: {type: string, nullable: false, allowed: *brazil_uf}
+
+  sellers:
+    primary_key: [seller_id]
+    columns:
+      seller_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      seller_zip_code_prefix: {type: string, nullable: false, pattern: "^[0-9]{5}$"}
+      seller_city: {type: string, nullable: false}
+      seller_state: {type: string, nullable: false, allowed: *brazil_uf}
+
+  products:
+    primary_key: [product_id]
+    columns:
+      product_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      product_category_name: {type: string}
+      product_name_lenght: {type: int, min: 0}
+      product_description_lenght: {type: int, min: 0}
+      product_photos_qty: {type: int, min: 0}
+      product_weight_g: {type: int, min: 0}
+      product_length_cm: {type: int, min: 0}
+      product_height_cm: {type: int, min: 0}
+      product_width_cm: {type: int, min: 0}
+
+  orders:
+    primary_key: [order_id]
+    columns:
+      order_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      customer_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      order_status:
+        type: string
+        nullable: false
+        allowed: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      order_purchase_timestamp: {type: timestamp, nullable: false}
+      order_approved_at: {type: timestamp}
+      order_delivered_carrier_date: {type: timestamp}
+      order_delivered_customer_date: {type: timestamp}
+      order_estimated_delivery_date: {type: timestamp, nullable: false}
+
+  order_items:
+    primary_key: [order_id, order_item_id]
+    columns:
+      order_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      order_item_id: {type: int, nullable: false, min: 1}
+      product_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      seller_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      shipping_limit_date: {type: timestamp, nullable: false}
+      price: {type: decimal, nullable: false, min: 0}
+      freight_value: {type: decimal, nullable: false, min: 0}
+
+  order_payments:
+    primary_key: [order_id, payment_sequential]
+    columns:
+      order_id: {type: string, nullable: false, pattern: "^[0-9a-f]{32}$"}
+      payment_sequential: {type: int, nullable: false, min: 1}
+      payment_type:
+        type: string
+        nullable: false
+        allowed: [credit_card, boleto, voucher, debit_card, not_defined]
+      payment_installments: {type: int, nullable: false, min: 0}
+      payment_value: {type: decimal, nullable: false, min: 0}

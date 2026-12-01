@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: dim_customers_scd2
+    description: SCD Type 2 customer dimension (location history).
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination_of_columns: [customer_id, version_number]}
+    columns:
+      - name: customer_version_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: customer_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: customer_unique_id
+        data_type: varchar
+      - name: customer_zip_code_prefix
+        data_type: varchar
+      - name: customer_city
+        data_type: varchar
+      - name: customer_state
+        data_type: varchar
+      - name: valid_from
+        data_type: timestamp(6)
+        constraints: [{type: not_null}]
+      - name: valid_to
+        data_type: timestamp(6)
+      - name: is_current
+        data_type: boolean
+      - name: version_number
+        data_type: integer
+
+  - name: fct_order_status_history
+    description: SCD Type 2 order lifecycle history.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: order_version_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: order_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: customer_id
+        data_type: varchar
+      - name: order_status
+        data_type: varchar
+      - name: order_purchase_timestamp
+        data_type: timestamp(6)
+      - name: order_delivered_customer_date
+        data_type: timestamp(6)
+      - name: valid_from
+        data_type: timestamp(6)
+        constraints: [{type: not_null}]
+      - name: valid_to
+        data_type: timestamp(6)
+      - name: is_current
+        data_type: boolean
+      - name: version_number
+        data_type: integer
+
+  - name: fct_orders
+    description: Live orders with item/payment totals.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: order_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: customer_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: customer_state_current
+        data_type: varchar
+      - name: order_status
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: order_purchase_timestamp
+        data_type: timestamp(6)
+      - name: order_delivered_customer_date
+        data_type: timestamp(6)
+      - name: order_estimated_delivery_date
+        data_type: timestamp(6)
+      - name: item_count
+        data_type: integer
+      - name: items_value
+        data_type: decimal(12,2)
+      - name: freight_value
+        data_type: decimal(12,2)
+      - name: payment_value
+        data_type: decimal(12,2)
+      - name: is_late
+        data_type: boolean
+      - name: cdc_last_op
+        data_type: varchar
+      - name: cdc_last_change_at
+        data_type: timestamp(3) with time zone
+
+  - name: cdc_event_audit
+    description: CDC event counts per table/operation/batch.
+    columns:
+      - name: operation
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [snapshot, insert, update, delete]}}

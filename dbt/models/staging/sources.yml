@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Append-only CDC changelog written by the Dagster ingest asset (Redpanda -> Iceberg).
+      One row per Debezium event, validated against contracts/olist_cdc.yml.
+    database: iceberg
+    schema: bronze
+    tables:
+      - name: customers
+        columns: &cdc_meta
+          - name: _op
+            data_tests:
+              - not_null
+              - accepted_values: {arguments: {values: ["r", "c", "u", "d"]}}
+          - name: _kafka_offset
+            data_tests: [not_null]
+      - name: sellers
+        columns: *cdc_meta
+      - name: products
+        columns: *cdc_meta
+      - name: orders
+        columns: *cdc_meta
+      - name: order_items
+        columns: *cdc_meta
+      - name: order_payments
+        columns: *cdc_meta
+      - name: dead_letter
+        description: Events rejected by the data contract (quarantined, never reach silver).

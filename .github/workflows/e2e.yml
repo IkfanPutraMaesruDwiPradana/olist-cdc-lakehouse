@@ -1,0 +1,65 @@
+name: cdc-e2e
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"   # weekly: catches upstream image / dependency drift
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install pytest pyarrow==19.0.1 "PyYAML>=6,<7" dbt-core==1.10.23 dbt-trino==1.9.3
+      - name: Contract unit tests
+        run: pytest -q
+      - name: dbt parse (project compiles, no warehouse needed)
+        working-directory: dbt
+        run: dbt parse --profiles-dir .
+
+  e2e:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run end-to-end pipeline (Docker Compose)
+        run: ./scripts/e2e.sh
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f reports/e2e_report.json ]; then
+            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("reports/e2e_report.json"))
+          print(f"## CDC e2e: {'PASSED' if r['passed'] else 'FAILED'} ({r['n_checks'] - r['n_failed']}/{r['n_checks']} checks)\n")
+          print("| table | source rows | silver rows | quarantined | bronze events |")
+          print("|---|---:|---:|---:|---|")
+          for t, v in r["reconciliation"].items():
+              print(f"| {t} | {v['source_rows']} | {v['silver_rows']} | {v['quarantined']} | {r['bronze_events_by_op'][t]} |")
+          print(f"\nSCD2: {r['scd2']}")
+          PY
+          fi
+      - name: Collect service logs
+        if: failure()
+        run: docker compose logs --no-color > reports/compose.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: reports/
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

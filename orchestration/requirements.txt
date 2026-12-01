@@ -1,0 +1,13 @@
+dagster==1.11.16
+dagster-webserver==1.11.16
+dagster-dbt==0.27.16
+dbt-core==1.10.23
+dbt-trino==1.9.3
+pyiceberg[pyarrow,s3fs]==0.9.0
+pyarrow==19.0.1
+confluent-kafka==2.16.2
+psycopg[binary]==3.2.13
+trino==0.340.0
+boto3==1.43.117
+requests>=2.32,<3
+PyYAML>=6.0,<7

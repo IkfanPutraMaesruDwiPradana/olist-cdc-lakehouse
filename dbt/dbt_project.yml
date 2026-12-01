@@ -1,0 +1,23 @@
+name: olist_cdc
+version: "1.0.0"
+config-version: 2
+profile: olist_cdc
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  olist_cdc:
+    +materialized: table
+    staging:
+      +schema: silver
+    marts:
+      +schema: gold
+
+snapshots:
+  olist_cdc:
+    +schema: snapshots
