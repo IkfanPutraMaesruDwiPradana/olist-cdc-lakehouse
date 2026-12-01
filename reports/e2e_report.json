@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T03:35:05+00:00",
+  "generated_at": "2026-12-01T03:48:19+00:00",
   "contract_version": "1.0.0",
   "simulation_runs": 1,
   "passed": true,
@@ -214,14 +214,14 @@
       "check": "checksum.orders.status_distribution",
       "ok": true,
       "actual": {
-        "created": 105,
-        "shipped": 907,
-        "invoiced": 294,
-        "unavailable": 579,
         "delivered": 96678,
         "canceled": 675,
         "processing": 272,
-        "approved": 1
+        "approved": 1,
+        "created": 105,
+        "shipped": 907,
+        "unavailable": 579,
+        "invoiced": 294
       },
       "expected": {
         "shipped": 907,

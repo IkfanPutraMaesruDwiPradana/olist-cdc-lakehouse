@@ -65,16 +65,17 @@ services:
   # (MinIO no longer publishes images on Docker Hub, so SeaweedFS's S3 gateway is used.)
   seaweedfs:
     image: chrislusf/seaweedfs:3.85
-    command: "server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=512 -volume.max=50"
+    command: "server -ip=seaweedfs -ip.bind=0.0.0.0 -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=512 -volume.max=50"
     ports: ["8333:8333"]
     volumes:
       - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
       - s3-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:9333/cluster/status >/dev/null"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status | grep -q IsLeader && nc -z 127.0.0.1 8333"]
       interval: 5s
       timeout: 5s
-      retries: 30
+      start_period: 20s
+      retries: 60
 
   iceberg-rest:
     image: apache/iceberg-rest-fixture:1.9.2

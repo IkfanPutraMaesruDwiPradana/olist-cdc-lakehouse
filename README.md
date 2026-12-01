@@ -125,8 +125,9 @@ CI menghasilkan laporan yang sama sebagai artifact): **39/39 cek lolos**, re-syn
   `sum(payment_value)` 16,034,062.50, dan distribusi `order_status` identik.
 - **Data contract**: 1 event (`order_status: 'teleported' not in allowed values`) masuk `bronze.dead_letter`
   dan tidak muncul di silver/gold (dijaga juga oleh tes dbt `assert_no_contract_violations_in_silver`).
-- `dbt build`: semua model, snapshot, dan tes lolos; 1 tes `warn` informatif
-  (`assert_payments_cover_items`: order yang total bayarnya berbeda > 1 BRL dari item + ongkir, hal yang memang ada di data asli Olist, misalnya karena voucher/cicilan).
+- `dbt build`: semua model, snapshot, dan tes lolos; 1 tes berstatus `warn` yang sengaja informatif
+  (`assert_payments_cover_items`): 250 order punya total pembayaran yang berbeda lebih dari 1 BRL dari item + ongkir.
+  Selisih ini berasal dari data asli Olist, bukan dari pipeline.
 
 ## Kualitas data & contract
 

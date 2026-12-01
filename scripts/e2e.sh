@@ -17,6 +17,16 @@ if [[ "${E2E_FRESH:-1}" == "1" ]]; then
   "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
 fi
 mkdir -p reports
+dump_logs() {
+  echo "::group::service status and logs (failure)"
+  "${COMPOSE[@]}" ps -a || true
+  for svc in postgres redpanda connect seaweedfs iceberg-rest trino dagster; do
+    echo "----- ${svc} -----"; "${COMPOSE[@]}" logs --no-color --tail 80 "${svc}" 2>&1 || true
+  done
+  echo "::endgroup::"
+}
+trap 'rc=$?; [[ $rc -ne 0 ]] && dump_logs; exit $rc' EXIT
+
 "${COMPOSE[@]}" up -d "${BUILD_FLAG[@]}" --wait --wait-timeout 600
 
 run_job() {
